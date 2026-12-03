@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>London BikePoint Analytics — Data Engineering Case Study</title>
+  <meta name="description" content="How Igor Kazantsev and Aimar Arak built a BikePoint platform: TfL API every five minutes, Airflow, PostgreSQL, dbt bronze-silver-gold, tests, and an Apache Superset dashboard.">
+  <link rel="canonical" href="https://igor-kazantsev.example/work/london-bikepoint/">
+  <meta property="og:title" content="London BikePoint Analytics">
+  <meta property="og:description" content="A full data platform on the public TfL BikePoint feed, from raw JSON to a Superset dashboard.">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://igor-kazantsev.example/work/london-bikepoint/">
+  <meta name="theme-color" content="#07111c">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/site.css?v=20261203">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": "London BikePoint Analytics",
+    "description": "A data platform on the Transport for London BikePoint API: ingestion, medallion models, tests, and a Superset dashboard.",
+    "author": [
+      { "@type": "Person", "name": "Igor Kazantsev" },
+      { "@type": "Person", "name": "Aimar Arak" }
+    ],
+    "datePublished": "2026-06-07",
+    "dateModified": "2026-11-30",
+    "about": ["Apache Airflow", "dbt", "Apache Superset", "PostgreSQL"]
+  }
+  </script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="nav">
+    <a class="logo" href="/" aria-label="DataMaster"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="#ffffff"><circle cx="4" cy="4" r="2.35"/><circle cx="12" cy="4" r="2.35"/><circle cx="20" cy="4" r="2.35"/><circle cx="4" cy="12" r="2.35"/><circle cx="12" cy="12" r="2.35"/><circle cx="20" cy="12" r="2.35"/><circle cx="28" cy="12" r="2.35"/><circle cx="4" cy="20" r="2.35"/><circle cx="12" cy="20" r="2.35"/><circle cx="20" cy="20" r="2.35"/><circle cx="28" cy="20" r="2.35"/><circle cx="4" cy="28" r="2.35"/><circle cx="12" cy="28" r="2.35"/><circle cx="20" cy="28" r="2.35"/><circle cx="28" cy="28" r="2.35"/></g><circle cx="28" cy="4" r="2.35" fill="#d4c4a4"/></svg><span>Data</span><span class="master">Master</span></a>
+    <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <ul class="nav-links" id="site-nav" data-nav>
+      <li><a href="/">Home</a></li>
+      <li><a href="/#services">Services</a></li>
+      <li><a href="/about/">About</a></li>
+      <li><a href="/work/" aria-current="page">Projects</a></li>
+      <li><a href="/writing/">Blog</a></li>
+      <li><a href="/contact/">Contact</a></li>
+    </ul>
+  </header>
+  <main id="content" class="wrap page-title study">
+    <p class="crumbs"><a href="/">Home</a> / <a href="/work/">Projects</a> / London BikePoint</p>
+    <p class="kicker">Public API · On-Premise open source solutions</p>
+    <h1 class="one-line">London BikePoint Analytics</h1>
+    <aside class="main-q">
+      <h2>Main business question</h2>
+      <p>Which Santander Cycles stations are running out of bikes, and how fast did the count fall over the last day? The project identifies high-demand stations, so bikes can be moved and the network can be optimized.</p>
+    </aside>
+
+    <section class="explorer" aria-labelledby="explorer-title">
+      <h2 id="explorer-title">Live demo</h2>
+      <div class="filters">
+        <label class="search">Station
+          <input id="filter-query" type="search" placeholder="Search a name or an area" autocomplete="off">
+        </label>
+        <label>Area
+          <select id="filter-area">
+            <option value="all">All areas</option>
+          </select>
+        </label>
+        <label>Bikes available
+          <select id="filter-band">
+            <option value="all">All stations</option>
+            <option value="0">0–1</option>
+            <option value="2">2–3</option>
+            <option value="4">4–6</option>
+            <option value="7">7 or more</option>
+          </select>
+        </label>
+      </div>
+      <p class="note" id="snapshot-stamp">Loading the public feed…</p>
+      <p class="note" id="station-count"></p>
+      <div id="availability-map" class="map-frame" aria-label="Map of London bike stations. Drag to move, scroll to zoom."></div>
+      <div class="legend" id="band-legend">
+        <button type="button" data-band="all" aria-pressed="true">All</button>
+        <button type="button" data-band="0"><i class="dot" style="background:#d40019"></i> 0–1 available bikes</button>
+        <button type="button" data-band="2"><i class="dot" style="background:#ff7f44"></i> 2–3 available bikes</button>
+        <button type="button" data-band="4"><i class="dot" style="background:#fcc700"></i> 4–6 available bikes</button>
+        <button type="button" data-band="7"><i class="dot" style="background:#00682f"></i> 7 or more available bikes</button>
+      </div>
+      <div class="table-scroll">
+        <table id="station-table">
+          <thead>
+            <tr>
+              <th><button type="button" data-sort="name">Station</button></th>
+              <th><button type="button" data-sort="area">Area</button></th>
+              <th><button type="button" data-sort="bikes">Bikes</button></th>
+              <th><button type="button" data-sort="empty">Empty docks</button></th>
+              <th><button type="button" data-sort="docks">Docks</button></th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <p class="note">The table is the latest snapshot, the same rows as the map. How fast a station emptied over 24 hours is calculated in the warehouse, after more than one snapshot, and is not invented here.</p>
+    </section>
+
+    <section id="architecture" class="prose">
+      <h2>Architecture</h2>
+      <figure class="pipeline">
+        <ol>
+          <li>TfL BikePoint API</li>
+          <li>Apache Airflow</li>
+          <li class="drum"><svg viewBox="0 0 160 84" aria-hidden="true"><path d="M14 22v40c0 10 30 18 66 18s66-8 66-18V22" fill="#121b28" stroke="rgba(206,214,226,0.7)" stroke-width="1.5"/><ellipse cx="80" cy="22" rx="66" ry="13" fill="#182232" stroke="rgba(206,214,226,0.7)" stroke-width="1.5"/></svg><span>Bronze Layer</span></li>
+          <li class="drum"><svg viewBox="0 0 160 84" aria-hidden="true"><path d="M14 22v40c0 10 30 18 66 18s66-8 66-18V22" fill="#121b28" stroke="rgba(206,214,226,0.7)" stroke-width="1.5"/><ellipse cx="80" cy="22" rx="66" ry="13" fill="#182232" stroke="rgba(206,214,226,0.7)" stroke-width="1.5"/></svg><span>Silver Layer</span></li>
+          <li class="drum"><svg viewBox="0 0 160 84" aria-hidden="true"><path d="M14 22v40c0 10 30 18 66 18s66-8 66-18V22" fill="#121b28" stroke="rgba(206,214,226,0.7)" stroke-width="1.5"/><ellipse cx="80" cy="22" rx="66" ry="13" fill="#182232" stroke="rgba(206,214,226,0.7)" stroke-width="1.5"/></svg><span>Gold Layer</span></li>
+          <li>Apache Superset</li>
+        </ol>
+        <figcaption>Data is collected from the Transport for London (TfL) BikePoint API every 5 minutes. Airflow orchestrates the data flow, and dbt performs the transformations into the Silver and Gold layers.</figcaption>
+      </figure>
+    </section>
+
+    <section id="stack">
+      <h2>Stack</h2>
+      <table>
+        <thead><tr><th>Layer</th><th>Tool</th><th>Why it is here</th></tr></thead>
+        <tbody>
+          <tr><td>Ingestion</td><td>Python, requests</td><td>One snapshot, stored whole. The script does not reshape the payload.</td></tr>
+          <tr><td>Orchestration</td><td>Apache Airflow</td><td>Schedule <code>*/5 * * * *</code>. Ingest, then models, then tests.</td></tr>
+          <tr><td>Warehouse</td><td>PostgreSQL 16</td><td>JSONB for the raw document. Typed tables after dbt.</td></tr>
+          <tr><td>Transform</td><td>dbt</td><td>Silver and gold are tables. Tests are part of the project, not a side script.</td></tr>
+          <tr><td>Dashboard</td><td>Apache Superset</td><td>deck.gl scatter for the map. A horizontal bar for the top 10.</td></tr>
+          <tr><td>Runtime</td><td>Docker Compose</td><td>Postgres, Airflow, Superset, and a dbt container in one file, for a lab you can boot.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="layers" class="prose">
+      <h2>Layers</h2>
+      <h3>Bronze</h3>
+      <p><code>bronze.bikepoint_raw</code> stores the snapshot time, the source URL, and the JSON array as <code>jsonb</code>. Nothing is parsed on the way in. If TfL adds a field, the history already contains it.</p>
+      <h3>Silver</h3>
+      <p><code>silver_bikepoint_status</code> explodes the array. One row per station per snapshot. Identity, name, latitude, longitude, and the additional properties the API hides under keys: <code>NbBikes</code>, <code>NbDocks</code>, <code>NbSpaces</code>, <code>NbEmptyDocks</code>, <code>NbStandardBikes</code>, <code>NbEBikes</code>. Keys are matched in lower case, so a change of casing does not drop the column.</p>
+      <h3>Gold</h3>
+      <p>Two tables, because the two charts do not share a grain.</p>
+      <p><code>gold_station_latest</code> keeps the newest snapshot per station (<code>row_number</code> by time, <code>rn = 1</code>). It adds <code>utilization_percent</code> as bikes divided by <code>nb_spaces</code> when spaces are positive, and <code>is_high_risk</code> when bikes are under 3.</p>
+      <p><code>gold_station_depletion_rate</code> looks at the last 24 hours. For each station it takes the earliest and latest bike count in that window, the hours between those timestamps, and the net change. Rows with no elapsed time are dropped. Rows that gained bikes are dropped. What remains is a non-negative rate.</p>
+    </section>
+
+    <section class="prose">
+      <p><a class="button" href="/contact/">Get a consultation</a></p>
+    </section>
+  </main>
+  <footer class="wrap">
+    <div>
+      <a class="logo" href="/" aria-label="DataMaster"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="#ffffff"><circle cx="4" cy="4" r="2.35"/><circle cx="12" cy="4" r="2.35"/><circle cx="20" cy="4" r="2.35"/><circle cx="4" cy="12" r="2.35"/><circle cx="12" cy="12" r="2.35"/><circle cx="20" cy="12" r="2.35"/><circle cx="28" cy="12" r="2.35"/><circle cx="4" cy="20" r="2.35"/><circle cx="12" cy="20" r="2.35"/><circle cx="20" cy="20" r="2.35"/><circle cx="28" cy="20" r="2.35"/><circle cx="4" cy="28" r="2.35"/><circle cx="12" cy="28" r="2.35"/><circle cx="20" cy="28" r="2.35"/><circle cx="28" cy="28" r="2.35"/></g><circle cx="28" cy="4" r="2.35" fill="#d4c4a4"/></svg><span>Data</span><span class="master">Master</span></a>
+      <p>Data and Analytics Consulting &amp; Outsourcing.<br>Headquarters in Tallinn, Estonia.<br>Services worldwide.</p>
+    </div>
+    <ul>
+      <li><a href="/">Home</a></li>
+      <li><a href="/#services">Services</a></li>
+      <li><a href="/about/">About</a></li>
+      <li><a href="/work/">Projects</a></li>
+      <li><a href="/writing/">Blog</a></li>
+      <li><a href="/contact/">Contact</a></li>
+    </ul>
+    <ul>
+      <li><a href="https://www.linkedin.com/in/igor-kazantsev/">LinkedIn</a></li>
+      <li><a href="https://github.com/IgorKazantsev">GitHub</a></li>
+    </ul>
+  </footer>
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/site.js"></script>
+  <script src="/assets/js/dashboard.js?v=3"></script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Writing — Igor Kazantsev, Data Engineering Consultant</title>
+  <meta name="description" content="Notes by Igor Kazantsev on warehouse metrics and on running data tests in the same DAG as the models.">
+  <link rel="canonical" href="https://igor-kazantsev.example/writing/">
+  <meta property="og:title" content="Writing — Igor Kazantsev">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://igor-kazantsev.example/writing/">
+  <meta name="theme-color" content="#07111c">
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;800&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;1,8..60,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/site.css?v=20261203">
+</head>
+<body>
+  <a class="skip" href="#content">Skip to content</a>
+  <header class="nav">
+    <a class="logo" href="/" aria-label="DataMaster"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="#ffffff"><circle cx="4" cy="4" r="2.35"/><circle cx="12" cy="4" r="2.35"/><circle cx="20" cy="4" r="2.35"/><circle cx="4" cy="12" r="2.35"/><circle cx="12" cy="12" r="2.35"/><circle cx="20" cy="12" r="2.35"/><circle cx="28" cy="12" r="2.35"/><circle cx="4" cy="20" r="2.35"/><circle cx="12" cy="20" r="2.35"/><circle cx="20" cy="20" r="2.35"/><circle cx="28" cy="20" r="2.35"/><circle cx="4" cy="28" r="2.35"/><circle cx="12" cy="28" r="2.35"/><circle cx="20" cy="28" r="2.35"/><circle cx="28" cy="28" r="2.35"/></g><circle cx="28" cy="4" r="2.35" fill="#d4c4a4"/></svg><span>Data</span><span class="master">Master</span></a>
+    <button class="nav-toggle" type="button" data-nav-toggle aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <ul class="nav-links" id="site-nav" data-nav>
+      <li><a href="/">Home</a></li>
+      <li><a href="/#services">Services</a></li>
+      <li><a href="/about/">About</a></li>
+      <li><a href="/work/">Projects</a></li>
+      <li><a href="/writing/" aria-current="page">Blog</a></li>
+      <li><a href="/contact/">Contact</a></li>
+    </ul>
+  </header>
+  <main id="content" class="wrap page-title">
+    <p class="crumbs"><a href="/">Home</a> / Writing</p>
+    <p class="kicker">Notes from the work</p>
+    <h1>Writing</h1>
+    <p class="lede">Short pieces on decisions that show up in real models. They use the London BikePoint system as the example, because the SQL is public.</p>
+    <div class="cards">
+      <a class="card" href="/writing/net-change-is-not-demand/">
+        <p class="kicker">30 Nov 2026</p>
+        <h3>Net change is not demand</h3>
+        <p>Why a first-and-last snapshot flatters a station that was rescued at 9am.</p>
+      </a>
+      <a class="card" href="/writing/test-in-the-same-dag/">
+        <p class="kicker">30 Nov 2026</p>
+        <h3>Put the test in the same DAG</h3>
+        <p>The dashboard is downstream of the test, or it is decoration.</p>
+      </a>
+    </div>
+  </main>
+  <footer class="wrap">
+    <div>
+      <a class="logo" href="/" aria-label="DataMaster"><svg viewBox="0 0 32 32" aria-hidden="true"><g fill="#ffffff"><circle cx="4" cy="4" r="2.35"/><circle cx="12" cy="4" r="2.35"/><circle cx="20" cy="4" r="2.35"/><circle cx="4" cy="12" r="2.35"/><circle cx="12" cy="12" r="2.35"/><circle cx="20" cy="12" r="2.35"/><circle cx="28" cy="12" r="2.35"/><circle cx="4" cy="20" r="2.35"/><circle cx="12" cy="20" r="2.35"/><circle cx="20" cy="20" r="2.35"/><circle cx="28" cy="20" r="2.35"/><circle cx="4" cy="28" r="2.35"/><circle cx="12" cy="28" r="2.35"/><circle cx="20" cy="28" r="2.35"/><circle cx="28" cy="28" r="2.35"/></g><circle cx="28" cy="4" r="2.35" fill="#d4c4a4"/></svg><span>Data</span><span class="master">Master</span></a>
+      <p>Data and Analytics Consulting &amp; Outsourcing.<br>Headquarters in Tallinn, Estonia.<br>Services worldwide.</p>
+    </div>
+    <ul>
+      <li><a href="/">Home</a></li>
+      <li><a href="/#services">Services</a></li>
+      <li><a href="/about/">About</a></li>
+      <li><a href="/work/">Projects</a></li>
+      <li><a href="/writing/">Blog</a></li>
+      <li><a href="/contact/">Contact</a></li>
+    </ul>
+    <ul>
+      <li><a href="https://www.linkedin.com/in/igor-kazantsev/">LinkedIn</a></li>
+      <li><a href="https://github.com/IgorKazantsev">GitHub</a></li>
+    </ul>
+  </footer>
+  <script src="/assets/js/config.js"></script>
+  <script src="/assets/js/site.js"></script>
+</body>
+</html>

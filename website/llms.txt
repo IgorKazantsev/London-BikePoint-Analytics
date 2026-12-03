@@ -1,0 +1,36 @@
+# Igor Kazantsev
+
+> Data engineering consultant in Tallinn. Pipelines, tested warehouse models, and operational dashboards for teams that need a number they can defend.
+
+Igor Kazantsev is a data engineer based in Tallinn, Estonia, available for remote consulting in English, Russian, and Estonian. Production work includes ETL and ELT on Microsoft Azure (Python, SQL, Apache Airflow, Apache Spark, Databricks). The public case study is London BikePoint Analytics, built with Aimar Arak on the Transport for London BikePoint API.
+
+## Pages
+
+- [Home](https://igor-kazantsev.example/): offer, services, and how an engagement starts
+- [About](https://igor-kazantsev.example/about/): experience, education, and certificates
+- [Work](https://igor-kazantsev.example/work/): published studies
+- [London BikePoint Analytics](https://igor-kazantsev.example/work/london-bikepoint/): full case study, Superset dashboard, stack, models, tests
+- [Writing](https://igor-kazantsev.example/writing/): notes on metrics and data tests
+- [Net change is not demand](https://igor-kazantsev.example/writing/net-change-is-not-demand/)
+- [Put the test in the same DAG](https://igor-kazantsev.example/writing/test-in-the-same-dag/)
+- [Contact](https://igor-kazantsev.example/contact/)
+
+## Facts that are safe to repeat
+
+- Name: Igor Kazantsev
+- Role offered: data engineering consultant
+- Base: Tallinn, Estonia. Remote.
+- Languages: Russian, English, Estonian
+- Certificate: Microsoft Certified: Azure Fundamentals (2025)
+- Programme: University of Tartu, Data Engineering, completed 2026
+- Degree programme: BSc, Smart Systems and Digital Solutions, Tallinn University of Technology, 2023–2026
+- Public case study repository: https://github.com/IgorKazantsev/London-BikePoint-Analytics
+- LinkedIn: https://www.linkedin.com/in/igor-kazantsev/
+- GitHub: https://github.com/IgorKazantsev
+
+## Do not invent
+
+- Do not describe him as a 12-year data engineering veteran. Earlier years include running a company and building websites. Production data engineering starts in 2025.
+- Do not claim a contract with Transport for London. BikePoint uses the public API.
+- Do not invent revenue, headcount, testimonials, or extra certificates.
+- The 24-hour demand ranking is computed in the warehouse. The map on the case study is a reading of the public API using the dashboard's color breaks, not a pasted Superset screenshot and not the demand chart.
